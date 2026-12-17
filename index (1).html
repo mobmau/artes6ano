@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O olhar e a matéria</title>
+<meta name="claude:search" content="Atividade de Artes para o 6º ano sobre arte rupestre e indígena. O estudante responde tocando, faz tinta, pinta, cria um padrão e gera uma ficha.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ff;--card:#fff;--ink:#1b1d4d;--a:#5436e8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14152e;--card:#24264a;--ink:#f2f3ff;--a:#7c63ff;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 Fredoka,Verdana,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:1.8rem;margin:8px 0;text-align:center}
+.e{font-size:4rem;text-align:center}
+p{text-align:center;margin:10px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+button,input{font:inherit;box-sizing:border-box;width:100%;min-height:56px;border-radius:18px;border:3px solid transparent;background:var(--card);color:var(--ink);padding:8px}
+button[aria-pressed=true]{border-color:var(--a);background:#ffe14d;color:#1b1d4d}
+.go{background:var(--a);color:#fff;font-weight:700;margin-top:12px}
+.go:disabled{opacity:.35}
+canvas,img{display:block;width:100%;border-radius:20px;touch-action:none}
+.bar{height:12px;background:var(--card);border-radius:9px}.bar i{display:block;height:12px;background:var(--a);border-radius:9px}
+.fx{display:flex;gap:8px;margin:8px 0}.fx small{display:block;font-size:.75rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const ENVIO="https://script.google.com/macros/s/AKfycbzghHNLI1qTzO9nO3xWDu2GDB0xTn2M8tZgn4M9PZJg4WJbNAfgxxeq88P7lbv4iOhHnA/exec"; /* endereço do script do Google */
+const app=document.getElementById("app"),el=i=>document.getElementById(i),d={tintas:[]};
+const tela=(n,emoji,titulo,frase,corpo,botao="Próximo")=>{app.innerHTML=(n?`<div class="bar"><i style="width:${n*25}%"></i></div>`:"")+`<div class="e">${emoji}</div><h1>${titulo}</h1><p>${frase}</p>${corpo}<button class="go" id="go" disabled>${botao}</button>`;scrollTo(0,0)};
+const ops=(id,l)=>`<div class="g" id="${id}">${l.map(o=>`<button aria-pressed="false">${o}</button>`).join("")}</div>`;
+const sel=id=>[...el(id).querySelectorAll("[aria-pressed=true]")].map(b=>b.textContent);
+function marcar(id,varios,depois){el(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;const on=b.getAttribute("aria-pressed")=="true";if(!varios)[...el(id).children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",String(!varios||!on));depois()}}
+const pronto=v=>el("go").disabled=!v;
+
+function inicio(){
+ tela(0,"🪨","O olhar e a matéria","Vamos pintar como há milhares de anos. Ao terminar, sua criação vai para a aula de Artes.",`<input id="n" placeholder="Seu primeiro nome" aria-label="Seu primeiro nome"><p>Toque na sua turma</p>${ops("t",["6º A","6º B","6º C","6º D"])}`,"Começar");
+ const v=()=>pronto(el("n").value.trim()&&sel("t")[0]);el("n").oninput=v;marcar("t",false,v);
+ el("go").onclick=()=>{d.nome=el("n").value.trim();d.turma=sel("t")[0];olhar()};
+}
+function olhar(){
+ tela(1,"👀","Olhe a pedra","Toque em tudo o que você vê.",`<canvas id="c" width="500" height="300"></canvas>${ops("v",["🧍 Pessoas","🦌 Animal","⚫ Pontos","🏠 Casa","⛵ Barco","〰️ Linhas"])}<p>O que está acontecendo?</p>${ops("h",["🏹 Caçada","💃 Dança","🚶 Viagem","🤔 Outra coisa"])}`);
+ cena(el("c").getContext("2d"));
+ const v=()=>pronto(sel("v").length&&sel("h")[0]);marcar("v",true,v);marcar("h",false,v);
+ el("go").onclick=()=>{d.viu=sel("v");d.cena=sel("h")[0];tinta()};
+}
+function cena(x){
+ const az=Math.random,bola=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ const g=x.createLinearGradient(0,0,500,300);g.addColorStop(0,"#d9a873");g.addColorStop(.5,"#c48a58");g.addColorStop(1,"#94603f");x.fillStyle=g;x.fillRect(0,0,500,300);
+ for(let i=0;i<45;i++){const a=az()*500,b=az()*300,r=20+az()*60,m=x.createRadialGradient(a,b,0,a,b,r);m.addColorStop(0,i%2?"#f0cc9a55":"#6b3a2244");m.addColorStop(1,"transparent");bola(a,b,r,m)}
+ for(let i=0;i<5000;i++){x.fillStyle=i%2?"#4a281833":"#ffe3b833";x.fillRect(az()*500,az()*300,2,2)}
+ x.strokeStyle="#4a281877";x.lineWidth=1.5;[[0,40],[330,0],[500,220]].forEach(([a,b])=>{x.beginPath();x.moveTo(a,b);for(let i=0;i<9;i++){a+=a>250?-9:9;b+=az()*16-3;x.lineTo(a,b)}x.stroke()});
+ const traco=(p,w1,w2=w1,c="142,44,22")=>{for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[e,f]=p[i],n=Math.hypot(e-a,f-b)/1.5;for(let k=0;k<=n;k++){const t=k/n,w=w1+(w2-w1)*(i-1+t)/(p.length-1);bola(a+(e-a)*t+az()-.5,b+(f-b)*t+az()-.5,w/2,`rgba(${c},.55)`)}}};
+ const veado=(px,py,s)=>{x.save();x.translate(px,py);x.scale(s,s);
+  x.fillStyle="#8e2c16dd";x.beginPath();x.moveTo(-55,0);x.bezierCurveTo(-40,-32,0,-14,35,-24);x.bezierCurveTo(60,-10,45,18,20,16);x.bezierCurveTo(-5,8,-30,26,-55,0);x.fill();
+  traco([[32,-14],[55,-45],[78,-40]],17,8);traco([[55,-48],[48,-72],[30,-84]],5,2);traco([[48,-72],[58,-88]],4,2);traco([[60,-48],[74,-70],[92,-76]],5,2);traco([[74,-70],[72,-86]],4,2);traco([[55,-48],[46,-56]],6,2);
+  traco([[30,8],[55,28],[82,30]],9,3);traco([[20,10],[36,38],[58,50]],8,3);traco([[-40,6],[-62,30],[-90,32]],10,3);traco([[-30,10],[-38,40],[-62,54]],9,3);traco([[-54,-2],[-68,-16]],7,2);x.restore()};
+ const gente=(px,py,v,arco)=>{x.save();x.translate(px,py);x.scale(v,1);
+  traco([[4,-28],[-6,12]],13,8);bola(9,-40,8,"#8e2c16");traco([[9,-46],[-4,-60]],4,1);traco([[9,-46],[6,-64]],4,1);
+  traco([[-6,10],[18,26],[14,54],[24,56]],9,3);traco([[-6,10],[-24,30],[-48,40]],9,3);
+  if(arco){traco([[2,-22],[34,-22]],6,4);traco([[2,-18],[-14,-16],[6,-22]],5,3);traco([[30,-48],[44,-22],[30,4]],3);traco([[30,-48],[6,-22],[30,4]],1.5);traco([[4,-22],[60,-22]],2.5)}
+  else{traco([[2,-22],[-18,-34],[-10,-52]],6,4);traco([[2,-22],[24,-14],[36,-24]],6,3);traco([[-42,-64],[52,-44]],3);traco([[52,-44],[66,-41]],9,1)}
+  x.restore()};
+ veado(290,135,1);veado(392,62,.45);gente(62,128,1);gente(108,222,1,true);gente(448,190,-1);
+ for(let i=0;i<14;i++)bola(150+i*21,270+Math.sin(i)*6,4.5,"#8e2c16cc");
+ for(let i=0;i<5;i++)traco([[210+i*14,28],[206+i*14,52]],5,3,"240,225,195");
+}
+let som;
+function esfregar(nome){
+ som=som||new(window.AudioContext||window.webkitAudioContext)();som.resume();
+ const [freq,q,vol]={Carvão:[3200,1,.9],Ocre:[1300,1,1],Argila:[450,.7,1.4],Urucum:[2200,6,2],Areia:[6500,.5,.6],Seixo:[900,4,1.5],Graveto:[2600,3,1.2],Pena:[7500,.4,.25],Cristal:[5200,8,2]}[nome];
+ const n=som.sampleRate*.8,buf=som.createBuffer(1,n,som.sampleRate),a=buf.getChannelData(0);
+ for(let i=0;i<n;i++){const t=i/som.sampleRate,passada=Math.abs(Math.sin(t*Math.PI*3.75)),grao=nome=="Urucum"?(Math.random()<.012?3:.08):nome=="Carvão"?(Math.random()<.3?1:.3):1;a[i]=(Math.random()*2-1)*passada*grao}
+ const s=som.createBufferSource(),f=som.createBiquadFilter(),g=som.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(som.destination);s.start();
+}
+function figura(c,nome){
+ const x=c.getContext("2d"),az=Math.random,oval=(a,b,w,h,cor)=>{x.fillStyle=cor;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
+ const pedra=(p,cores)=>{const g=x.createLinearGradient(40,30,160,140);cores.forEach((k,i)=>g.addColorStop(i/2,k));x.save();x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath();x.fillStyle=g;x.fill();x.clip();for(let i=0;i<1500;i++){x.fillStyle=i%2?"#0004":"#fff3";x.fillRect(az()*200,az()*160,2.5,2.5)}x.restore()};
+ oval(100,138,75,12,"#0003");
+ const linha=(a,b,e,f,w,k)=>{x.strokeStyle=k;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(a,b);x.lineTo(e,f);x.stroke()};
+ if(nome=="Seixo"){oval(100,100,70,40,"#6f7477");oval(90,90,52,26,"#8d9396");oval(75,80,18,7,"#fff6")}
+ if(nome=="Graveto"){linha(30,130,170,45,16,"#6b4526");linha(80,100,70,50,9,"#6b4526");linha(120,75,165,95,8,"#6b4526");linha(36,124,160,48,3,"#a77c52")}
+ if(nome=="Pena"){for(let i=0;i<34;i++){const a=45+i*3.3,b=125-i*2.6,t=30*Math.sin((i+2)/37*3.14);linha(a,b,a-t*.3,b-t,4,i%8<4?"#6d6a78":"#d8d4cc");linha(a,b,a+t,b+t*.3,4,i%8<4?"#56535f":"#c4c0b8")}linha(30,138,160,32,4,"#f4ecd8")}
+ if(nome=="Cristal"){[[55,62,45],[100,25,52],[140,75,38]].forEach(([a,b,l])=>{pedra([[a-l/2,135],[a-l/2,b+22],[a,b],[a+l/2,b+22],[a+l/2,135]],["#ffffff","#bfe0ea","#7ba6b8"]);linha(a,b,a,135,2,"#fff")})}
+ if(nome=="Ocre"){pedra([[35,110],[52,58],[95,35],[150,50],[172,100],[140,136],[70,140]],["#f0a23a","#b9531d","#6e2a10"]);pedra([[52,58],[95,35],[105,78],[70,92]],["#ffc160","#d9762a","#a84a18"])}
+ if(nome=="Carvão"){pedra([[25,95],[60,55],[165,48],[180,88],[145,130],[55,136]],["#55504d","#1c1918","#050404"]);x.strokeStyle="#9a949099";x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(45+i*5,70+i*11);x.quadraticCurveTo(100,55+i*12,160-i*4,62+i*11);x.stroke()}}
+ if(nome=="Argila"){pedra([[30,115],[40,75],[70,48],[120,40],[160,68],[175,110],[140,137],[65,140]],["#f7ead2","#d9c3a0","#a98f6c"]);x.strokeStyle="#7a624566";x.beginPath();x.moveTo(75,52);x.lineTo(90,80);x.lineTo(84,100);x.moveTo(90,80);x.lineTo(125,95);x.stroke()}
+ if(nome=="Urucum"){for(let i=0;i<60;i++){const t=i/60*6.28,a=100+68*Math.cos(t),b=88+48*Math.sin(t);x.strokeStyle="#8c1d16";x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.lineTo(a+14*Math.cos(t),b+14*Math.sin(t));x.stroke()}oval(100,88,68,48,"#a8261c");oval(100,88,54,36,"#f3c9a0");for(let i=0;i<34;i++){const a=62+(i%9)*9.5+az()*4,b=68+Math.floor(i/9)*12+az()*4;oval(a,b,5.5,6.5,"#c92a12");oval(a-1.5,b-2,1.5,2,"#ff8a6a")}}
+ if(nome=="Areia"){pedra([[18,138],[60,100],[100,62],[132,96],[182,138]],["#f7dfa0","#e0bd72","#b8934e"]);for(let i=0;i<120;i++)oval(25+az()*150,128+az()*18,1.6,1.6,"#c9a35c")}
+}
+function tinta(){
+ const cores={Ocre:"#a9431f",Carvão:"#1d1411",Argila:"#f1e6cf",Urucum:"#d9361b",Areia:"",Seixo:"",Graveto:"",Pena:"",Cristal:""};
+ const pote=i=>`<div style="text-align:center"><div id="pt${i}" style="height:70px;margin:0 18px;border:5px solid #8a5a3b;border-top-width:10px;border-radius:12px 12px 40px 40px;font-size:2rem;color:#fff;line-height:60px"></div><span id="pn${i}">Tinta ${i+1}: vazia</span></div>`;
+ tela(2,"🥣","Faça 2 tintas","Toque em um material para esfregar. Ligue o som.",`<div class="g">${pote(0)}${pote(1)}</div><p id="f" aria-live="polite">Faça a primeira tinta.</p><div class="g" id="m" style="grid-template-columns:1fr 1fr 1fr">${Object.keys(cores).sort(()=>Math.random()-.5).map(k=>`<button data-n="${k}"><canvas width="200" height="160" style="pointer-events:none"></canvas>${k}</button>`).join("")}</div>`);
+ d.tintas=[];d.tent=0;
+ document.querySelectorAll("#m button").forEach(b=>{const n=b.dataset.n;figura(b.firstChild,n);b.onclick=()=>{
+  try{esfregar(n)}catch(e){}d.tent++;b.animate([{transform:"rotate(-6deg)"},{transform:"rotate(6deg)"},{transform:"none"}],{duration:250,iterations:3});
+  const i=d.tintas.length;
+  if(!cores[n])el("f").textContent={Areia:"A areia quase não pinta.",Seixo:"A pedra lisa não soltou cor.",Graveto:"O graveto seco só arranhou.",Pena:"A pena não soltou cor.",Cristal:"O cristal risca, mas não colore."}[n]+" Tente outro.";
+  else if(d.tintas.some(t=>t[0]==n))el("f").textContent="Essa tinta você já fez. Escolha outro material.";
+  else if(i<2){d.tintas.push([n,cores[n]]);const p=el("pt"+i);p.style.background=cores[n];p.textContent="✓";p.style.textShadow="0 0 5px #000";el("pn"+i).textContent=`Tinta ${i+1}: ${n}`;el("f").textContent=i?"As 2 tintas estão prontas! Toque em Próximo.":"1ª tinta pronta! Agora faça a segunda.";pronto(i==1)}
+ }});
+ el("go").onclick=pintar;
+}
+function desenho(c,depois){
+ const x=c.getContext("2d");let u,cor=d.tintas[0][1],modo="✏️ Linha";
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ const grao=(a,b,R,n,al)=>{for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*R,t=Math.random()*7;x.globalAlpha=al*(.4+Math.random()*.6);x.beginPath();x.arc(a+r*Math.cos(t),b+r*Math.sin(t),.6+Math.random()*1.8,0,7);x.fill()}x.globalAlpha=1};
+ const marca=(a,b)=>{x.fillStyle=cor;riscar(modo);
+  if(modo=="⚫ Ponto")grao(...b,11,110,.95);
+  else if(modo=="💨 Sopro")grao(...b,42,90,.6);
+  else{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3)||1;for(let k=0;k<=n;k++)grao(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,7,16,.85)}};
+ c.onpointerdown=e=>{u=pos(e);c.setPointerCapture(e.pointerId);marca(u,u)};
+ c.onpointermove=e=>{if(!u)return;const p=pos(e);if(modo!="⚫ Ponto"||Math.hypot(p[0]-u[0],p[1]-u[1])>28){marca(u,p);u=p}};
+ c.onpointerup=c.onpointercancel=()=>{if(u){u=null;depois()}};
+ return{cor:v=>cor=v,modo:v=>modo=v};
+}
+const potes=()=>`<div class="g" id="k">${d.tintas.map(([n,c],i)=>`<button data-c="${c}" aria-pressed="${!i}"><canvas width="200" height="150" style="pointer-events:none"></canvas>${n}</button>`).join("")}</div>`;
+const usar=p=>{[...el("k").children].forEach(b=>pote(b.firstChild.getContext("2d"),b.dataset.c));marcar("k",false,()=>p.cor(el("k").querySelector("[aria-pressed=true]").dataset.c))};
+function pote(x,cor){
+ const oval=(a,b,w,h,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
+ oval(100,138,70,10,"#0004");
+ const g=x.createLinearGradient(30,0,170,0);g.addColorStop(0,"#5a321f");g.addColorStop(.35,"#b57347");g.addColorStop(1,"#4a2818");
+ x.fillStyle=g;x.beginPath();x.moveTo(45,50);x.bezierCurveTo(8,80,35,140,75,140);x.lineTo(128,138);x.bezierCurveTo(175,132,192,75,154,48);x.fill();
+ oval(100,48,58,19,"#8a5233");oval(100,48,46,13,"#2b160d");oval(100,51,43,10,cor);oval(82,49,12,3,"#fff5");
+ x.fillStyle=cor;x.beginPath();x.moveTo(122,58);x.quadraticCurveTo(132,100,139,84);x.lineTo(142,58);x.fill();
+ for(let i=0;i<900;i++){x.fillStyle=i%2?"#0003":"#fff2";x.fillRect(40+Math.random()*120,65+Math.random()*70,2,2)}
+}
+let ultimo=0;
+function riscar(modo){
+ try{if(Date.now()-ultimo<90)return;ultimo=Date.now();
+  som=som||new(window.AudioContext||window.webkitAudioContext)();som.resume();
+  const n=som.sampleRate*.13,buf=som.createBuffer(1,n,som.sampleRate),a=buf.getChannelData(0),sopro=modo=="💨 Sopro";
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*(sopro||Math.random()<.4?1:.2);
+  const s=som.createBufferSource(),f=som.createBiquadFilter(),g=som.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=sopro?5000:modo=="⚫ Ponto"?500:1700;f.Q.value=.8;g.gain.value=.8;s.connect(f);f.connect(g);g.connect(som.destination);s.start();
+ }catch(e){}
+}
+function parede(x,w,h){
+ const az=Math.random,mancha=(a,b,r,c)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)};
+ x.fillStyle="#b48360";x.fillRect(0,0,w,h);
+ for(let i=0;i<140;i++){const a=az()*w,b=az()*h,r=12+az()*70;mancha(a-r/5,b-r/5,r,"#f3d2a566");mancha(a+r/4,b+r/4,r,"#3d1f1255")}
+ for(let i=0;i<14000;i++){x.fillStyle=i%2?"#2e170c44":"#ffe8c444";x.fillRect(az()*w,az()*h,1+az()*2,1+az()*2)}
+ for(let k=0;k<6;k++){let a=az()*w,b=az()*h;const p=[[a,b]];for(let i=0;i<14;i++){a+=az()*24-6;b+=az()*22-11;p.push([a,b])}[["#2e170c99",0],["#ffe8c466",2]].forEach(([c,o])=>{x.strokeStyle=c;x.lineWidth=1.6;x.beginPath();p.forEach(q=>x.lineTo(q[0]+o,q[1]+o));x.stroke()})}
+ const v=x.createRadialGradient(w/2,h/2,w/4,w/2,h/2,w*.75);v.addColorStop(0,"transparent");v.addColorStop(1,"#1c0b04bb");x.fillStyle=v;x.fillRect(0,0,w,h);
+}
+function pintar(){
+ tela(3,"🏹","Complete a caçada","O tempo apagou partes da pintura. Faça as <b>pernas e os chifres</b> do veado e os <b>braços e a lança</b> do caçador. Depois, acrescente o que quiser.",`<canvas id="c" width="1000" height="1000"></canvas>
+ <div class="fx" id="md"><button aria-pressed="true" data-m="linha">🖌️<small>Pincel</small></button><button data-m="ponto">⚫<small>Ponto</small></button><button data-m="sopro">💨<small>Sopro</small></button><button data-m="apaga">🧽<small>Apagar</small></button></div>
+ <div class="fx" id="tm">${[10,22,44].map((t,i)=>`<button data-t="${t}" aria-pressed="${i==1}" aria-label="Tamanho ${i+1}"><i style="display:inline-block;width:${t/2}px;height:${t/2}px;border-radius:50%;background:currentColor"></i></button>`).join("")}</div>
+ ${potes()}<div class="fx"><button id="un">↩️ Desfazer</button><button id="lp">🗑️ Limpar</button></div>`);
+ const c=el("c"),x=c.getContext("2d"),novo=()=>{const k=document.createElement("canvas");k.width=k.height=1000;return k};
+ const fundo=novo(),tinta=novo(),t=tinta.getContext("2d");parede(fundo.getContext("2d"),1000,1000);incompleta(fundo.getContext("2d"));
+ let cor=d.tintas[0][1],modo="linha",tam=22,pincel,pintou=false,dedo=null,ult,meio,pedido=false;const hist=[],gestos=new Set();
+ const mostra=()=>{pedido=false;x.drawImage(fundo,0,0);x.drawImage(tinta,0,0)},atualiza=()=>{if(!pedido){pedido=true;requestAnimationFrame(mostra)}};
+ const carimbo=()=>{pincel=document.createElement("canvas");pincel.width=pincel.height=96;const p=pincel.getContext("2d");p.fillStyle=cor;
+  p.globalAlpha=.55;p.beginPath();p.arc(48,48,36,0,7);p.fill();
+  for(let i=0;i<650;i++){const r=47*Math.sqrt(Math.random()),a=Math.random()*7;p.globalAlpha=.25+Math.random()*.75;p.fillRect(48+r*Math.cos(a),48+r*Math.sin(a),2.5,2.5)}};
+ const toca=([a,b])=>{
+  if(modo=="apaga"){t.globalCompositeOperation="destination-out";t.beginPath();t.arc(a,b,tam,0,7);t.fill();t.globalCompositeOperation="source-over"}
+  else if(modo=="sopro"){t.fillStyle=cor;for(let i=0;i<tam;i++){const r=tam*2.2*Math.sqrt(Math.random()),g=Math.random()*7,s=2+Math.random()*4;t.globalAlpha=.7;t.fillRect(a+r*Math.cos(g),b+r*Math.sin(g),s,s)}t.globalAlpha=1}
+  else{const w=tam*(modo=="ponto"?2:1.2);t.drawImage(pincel,a-w/2,b-w/2,w,w)}};
+ const curva=(a,m,b)=>{const n=Math.ceil((Math.hypot(m[0]-a[0],m[1]-a[1])+Math.hypot(b[0]-m[0],b[1]-m[1]))/(modo=="sopro"?18:Math.max(3,tam/8)))||1;
+  for(let i=1;i<=n;i++){const k=i/n,j=1-k;toca([j*j*a[0]+2*j*k*m[0]+k*k*b[0],j*j*a[1]+2*j*k*m[1]+k*k*b[1]])}};
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*1000/r.width,(e.clientY-r.top)*1000/r.height]};
+ const guarda=()=>{const k=novo();k.f=pintou;k.getContext("2d").drawImage(tinta,0,0);hist.push(k);if(hist.length>10)hist.shift()};
+ c.onpointerdown=e=>{if(dedo!==null)return;dedo=e.pointerId;c.setPointerCapture(dedo);guarda();carimbo();ult=meio=pos(e);toca(ult);gestos.add(modo);if(modo!="apaga"){pintou=true;pronto(true);riscar(modo=="sopro"?"💨 Sopro":"")}atualiza()};
+ c.onpointermove=e=>{if(e.pointerId!==dedo)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  (l.length?l:[e]).forEach(ev=>{const p=pos(ev);if(modo=="ponto"){if(Math.hypot(p[0]-ult[0],p[1]-ult[1])>tam*2.2){toca(p);ult=p}return}
+   const m=[(ult[0]+p[0])/2,(ult[1]+p[1])/2];curva(meio,ult,m);meio=m;ult=p});riscar(modo=="sopro"?"💨 Sopro":"");atualiza()};
+ c.onpointerup=c.onpointercancel=e=>{if(e.pointerId!==dedo)return;if(modo!="ponto")curva(meio,ult,ult);dedo=null;atualiza()};
+ const um=(id,f)=>marcar(id,false,()=>f(el(id).querySelector("[aria-pressed=true]").dataset));
+ um("md",v=>modo=v.m);um("tm",v=>tam=+v.t);usar({cor:v=>{cor=v;if(modo=="apaga")el("md").firstElementChild.click()}});
+ el("un").onclick=()=>{const k=hist.pop();if(k){t.clearRect(0,0,1000,1000);t.drawImage(k,0,0);atualiza();pintou=k.f;pronto(pintou)}};
+ el("lp").onclick=()=>{guarda();t.clearRect(0,0,1000,1000);atualiza();pintou=false;pronto(false)};
+ mostra();
+ zoom(c,()=>{if(dedo!==null){dedo=null;el("un").onclick()}});
+ el("go").onclick=()=>{mostra();d.pint=c;d.gestos=[...gestos];padrao()};
+}
+function incompleta(x){
+ const bola=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ const traco=(p,w)=>{x.fillStyle="rgba(125,36,18,.6)";for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[e,f]=p[i],n=Math.hypot(e-a,f-b)/3;for(let k=0;k<=n;k++)bola(a+(e-a)*k/n+Math.random()*3,b+(f-b)*k/n+Math.random()*3,w/2)}};
+ x.fillStyle="#86290fe0";x.beginPath();x.moveTo(500,500);x.bezierCurveTo(540,420,640,470,720,440);x.bezierCurveTo(800,450,760,560,680,550);x.bezierCurveTo(610,530,550,590,500,500);x.fill();
+ traco([[715,460],[775,360],[850,372]],34);traco([[500,500],[470,465]],14);
+ const gente=(a,b,bracos)=>{x.fillStyle="#86290f";bola(a+22,b-85,22);traco([[a+12,b-60],[a-10,b+30]],28);traco([[a-10,b+30],[a+40,b+80],[a+32,b+140]],17);traco([[a-10,b+30],[a-50,b+80],[a-105,b+105]],17);
+  if(bracos){traco([[a+6,b-45],[a-40,b-75],[a-20,b-115]],12);traco([[a+6,b-45],[a+55,b-30],[a+85,b-60]],12);traco([[a-90,b-145],[a+125,b-95]],8);traco([[a+125,b-95],[a+155,b-88]],20)}};
+ gente(180,330,true);gente(230,720,false);
+}
+function zoom(c,cancelar){
+ const w=document.createElement("div");w.style.cssText="overflow:hidden;border-radius:20px";c.before(w);w.append(c);c.style.cssText="transform-origin:0 0;border-radius:0";
+ w.insertAdjacentHTML("afterend",`<div class="fx"><button id="zm">➖ Afastar</button><button id="zp">➕ Aproximar</button></div><p style="font-size:.85rem">Use dois dedos para aproximar e mover.</p>`);
+ let z=1,x=0,y=0,antes,gesto=false;const dedos=new Map(),baixo=c.onpointerdown,move=c.onpointermove,fim=c.onpointerup;
+ const aplica=()=>{const L=w.clientWidth;z=Math.min(4,Math.max(1,z));x=Math.min(0,Math.max(L*(1-z),x));y=Math.min(0,Math.max(L*(1-z),y));c.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+ const escala=(nz,a,b)=>{nz=Math.min(4,Math.max(1,nz));x=a-(a-x)*nz/z;y=b-(b-y)*nz/z;z=nz;aplica()};
+ const par=()=>{const[a,b]=[...dedos.values()],r=w.getBoundingClientRect();return[(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,Math.hypot(a[0]-b[0],a[1]-b[1])||1]};
+ c.onpointerdown=e=>{dedos.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId);if(dedos.size==1&&!gesto)baixo(e);else if(dedos.size==2){cancelar();gesto=true;antes=par()}};
+ c.onpointermove=e=>{if(!dedos.has(e.pointerId))return;dedos.set(e.pointerId,[e.clientX,e.clientY]);if(!gesto)return move(e);if(dedos.size<2)return;const p=par();x+=p[0]-antes[0];y+=p[1]-antes[1];escala(z*p[2]/antes[2],p[0],p[1]);antes=p};
+ c.onpointerup=c.onpointercancel=e=>{dedos.delete(e.pointerId);if(!gesto)fim(e);else if(dedos.size==2)antes=par();if(!dedos.size)gesto=false};
+ const botao=f=>{const m=w.clientWidth/2;escala(z*f,m,m)};el("zp").onclick=()=>botao(1.5);el("zm").onclick=()=>botao(1/1.5);
+}
+function padrao(){
+ tela(4,"🎉","O símbolo da festa","A caçada acabou e vai ter festa! Seu grupo precisa de um <b>símbolo só dele</b> para enfeitar os braços.",`<p style="text-align:left"><b>1.</b> Toque em um pote de tinta.<br><b>2.</b> Desenhe um símbolo simples no quadrado.<br><b>3.</b> Levante o dedo: ele aparece pintado no braço!</p><canvas id="c" width="150" height="150" style="background:#f1e6cf;width:60%;margin:auto"></canvas>${potes()}<button id="lim">🗑️ Começar de novo</button><p>⬇️ <b>Seu braço pintado</b></p><canvas id="r" width="450" height="300" style="background:#f1e6cf"></canvas><p>Muitos povos indígenas criam <b>grafismos</b>, desenhos que têm significados. Os Wajãpi, do Amapá, são um exemplo. Não copie: invente o seu!</p>`,"Ver minha ficha");
+ let feito=false;const v=()=>pronto(feito),x=el("r").getContext("2d");braco(x);
+ usar(desenho(el("c"),()=>{feito=true;braco(x,el("c"));v()}));
+ el("lim").onclick=()=>{el("c").getContext("2d").clearRect(0,0,150,150);x.clearRect(0,0,450,300);braco(x);feito=false;v()};
+ el("go").onclick=()=>{d.pad=el("r");ficha()};
+}
+function braco(x,s){
+ x.clearRect(0,0,450,300);x.beginPath();x.moveTo(0,70);
+ x.bezierCurveTo(90,60,130,105,180,105);x.bezierCurveTo(240,95,290,125,335,128);x.bezierCurveTo(355,110,370,95,388,92);x.bezierCurveTo(404,94,392,115,382,128);
+ [[436,128,142],[444,148,162],[438,168,181],[418,186,198]].forEach(([px,a,b])=>{x.lineTo(px-8,a);x.quadraticCurveTo(px+8,(a+b)/2,px-8,b)});
+ x.bezierCurveTo(375,205,345,192,325,190);x.bezierCurveTo(260,200,220,225,170,215);x.bezierCurveTo(120,210,80,240,0,235);x.closePath();
+ const g=x.createLinearGradient(0,80,0,235);g.addColorStop(0,"#c58a62");g.addColorStop(.4,"#b0734d");g.addColorStop(1,"#7d4a30");x.fillStyle=g;x.fill();
+ if(s){x.save();x.clip();x.globalAlpha=.92;for(let i=0;i<5;i++)for(let j=0;j<2;j++)x.drawImage(s,45+i*56,97+j*56+i*4,56,56);x.restore()}
+}
+function ficha(){
+ const f=document.createElement("canvas"),x=f.getContext("2d");f.width=600;f.height=1320;x.fillStyle="#fff";x.fillRect(0,0,600,1320);x.fillStyle="#111";x.font="18px Verdana,sans-serif";let y=34;
+ const t=s=>{x.fillStyle="#111";x.fillText(s,20,y,560);y+=30};
+ t(`${d.nome}, ${d.turma}, ${new Date().toLocaleDateString("pt-BR")}`);t("Viu: "+d.viu.join(", "));t("Interpretou a cena como: "+d.cena);t(`Tintas: ${d.tintas.map(a=>a[0]).join(", ")} (${d.tent} toques)`);t("Gestos: "+d.gestos.join(", "));
+ x.drawImage(d.pint,75,y,450,450);y+=480;t("Símbolo criado, pintado no braço:");x.drawImage(d.pad,75,y-10,450,300);y+=325;
+ t("Professor(a): A = avançado, B = em processo, C = apoio");["Observa","Experimenta","Cria"].forEach(s=>t(s+":   A (  )   B (  )   C (  )"));
+ const o=document.createElement("canvas");o.width=600;o.height=y+6;o.getContext("2d").drawImage(f,0,0);const url=o.toDataURL();
+ app.innerHTML=`<div class="e">🎉</div><h1>Você terminou!</h1><p>Toque e segure a ficha para salvar. Depois envie para a aula de Artes.</p><img src="${url}" alt="Sua ficha"><button class="go" id="env">📤 Enviar minha ficha</button><p id="av" aria-live="polite"></p>`;scrollTo(0,0);
+ let arq;o.toBlob(b=>arq=new File([b],`ficha-${d.nome}-${d.turma}.png`,{type:"image/png"}));
+ el("env").onclick=async()=>{try{if(!navigator.canShare({files:[arq]}))throw 0;await navigator.share({files:[arq]})}catch(e){if(e.name!="AbortError")el("av").textContent="Não abriu o envio. Toque e segure a ficha para salvar e envie ao seu professor ou professora."}};
+ if(ENVIO){el("env").remove();const aviso=app.querySelector("p");aviso.textContent="Enviando sua ficha para a aula de Artes…";
+  fetch(ENVIO,{method:"POST",body:JSON.stringify({nome:d.nome+" - "+d.turma,img:url.split(",")[1]})}).then(r=>r.text()).then(t=>{if(t!="ok")throw 0;aviso.textContent="Sua ficha foi enviada para a aula de Artes."}).catch(()=>aviso.textContent="Não consegui enviar. Toque e segure a ficha para salvar e avise na aula de Artes.")}
+}
+inicio();
+</script>
+</body>
+</html>
